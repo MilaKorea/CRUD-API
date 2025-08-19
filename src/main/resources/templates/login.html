@@ -1,0 +1,29 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="layout :: layout('Login', ~{::content}, ~{::scripts})">
+
+<th:block th:fragment="content">
+    <div class="d-flex justify-content-center align-items-center" style="min-height:60vh;">
+        <div style="min-width:360px; max-width:420px; width:100%;">
+            <h5 class="mb-3 text-center">Login</h5>
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input class="form-control" name="username" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" name="password" required>
+                </div>
+                <button class="btn btn-primary w-100">Log in</button>
+                <div class="text-danger small mt-2" th:if="${param.error}">Invalid data.</div>
+                <div class="text-success small mt-2" th:if="${param.logout}">Logged out.</div>
+            </form>
+        </div>
+    </div>
+</th:block>
+
+<th:block th:fragment="scripts"></th:block>
+</html>
+

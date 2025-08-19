@@ -1,0 +1,41 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+
+      th:replace="layout :: layout('User page', ~{::content}, ~{::scripts})">
+
+<th:block th:fragment="content">
+    <h3 class="mb-3">User page</h3>
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th style="width:60px;">ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th style="width:80px;">Age</th>
+                <th>Email</th>
+                <th>Username</th>
+                <th style="width:160px;">Role</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td id="u-id"></td>
+                <td id="u-name"></td>
+                <td id="u-last"></td>
+                <td id="u-age"></td>
+                <td id="u-email"></td>
+                <td id="u-username"></td>
+                <td id="u-roles"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</th:block>
+
+<th:block th:fragment="scripts">
+    <script defer th:src="@{/js/rest-users.js}"></script>
+</th:block>
+</html>
+
