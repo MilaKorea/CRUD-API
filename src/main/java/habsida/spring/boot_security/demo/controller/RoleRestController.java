@@ -16,7 +16,7 @@ public class RoleRestController {
 
     @GetMapping
     public List<Role> all() {
-        return roles.findAll(); // вернёт id + roleName
+        return roles.findAll();
     }
 }
 

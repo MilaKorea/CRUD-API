@@ -29,7 +29,8 @@ public class User implements UserDetails {
 
     @Column(name = "email",unique = true, nullable = false)
     private String email;
-@Column(unique = true, nullable = false, name = "username")
+
+    @Column(name = "username",unique = true, nullable = false)
     private String username;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
@@ -44,8 +45,6 @@ public class User implements UserDetails {
         this.lastName = lastName;
         this.age = age;
         this.email = email;
-        this.username = username;
-        this.password = password;
     }
 
     @ManyToMany(fetch = FetchType.EAGER)

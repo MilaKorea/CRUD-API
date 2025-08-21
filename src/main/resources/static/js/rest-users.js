@@ -90,11 +90,11 @@ function renderRow(u){
     const tr = document.createElement('tr');
     tr.innerHTML = `
     <td>${u.id ?? ''}</td>
-    <td>${esc(u.username ?? '')}</td>
     <td>${esc(u.name ?? '')}</td>
     <td>${esc(u.lastName ?? '')}</td>
     <td>${u.age ?? ''}</td>
     <td>${esc(u.email ?? '')}</td>
+    <td>${esc(u.username ?? '')}</td>
     <td>${esc(rolesAsText(u))}</td>
     <td><button class="btn btn-sm btn-outline-primary" data-edit="${u.id}">Edit</button></td>
     <td><button class="btn btn-sm btn-outline-danger" data-del="${u.id}">Delete</button></td>`;
@@ -126,12 +126,12 @@ function formToUser(form){
     const checked = Array.from(form.querySelectorAll('input[name="roles"]:checked')).map(i => i.value);
     return {
         id: data.id ? Number(data.id) : undefined,
-        username: data.username?.trim(),
-        password: data.password || undefined,
         name: data.name?.trim(),
         lastName: data.lastName?.trim(),
         age: data.age ? Number(data.age) : undefined,
         email: data.email?.trim(),
+        username: data.username?.trim(),
+        password: data.password || undefined,
         roles: rolesPayload(checked)
     };
 }
@@ -156,9 +156,15 @@ function initAdminPage(){
                 body: JSON.stringify(user)
             });
             if(!r.ok){
-                const t = await r.text().catch(()=> '');
-                alert('Create error\n' + (t || ('HTTP '+r.status)));
-                return;
+                let errorMsg = '';
+                try{
+                    const err = await r.json();
+                    errorMsg = err.message || JSON.stringify(err);
+                }catch{
+                    errorMsg = await r.text();
+                }
+                alert('Create error\n' + errorMsg);
+               return;
             }
             document.querySelector('#modalNew .btn-close')?.click();
             e.target.reset();
@@ -179,20 +185,20 @@ function initAdminPage(){
             const tr = e.target.closest('tr');
             u = {
                 id,
-                username: tr.children[1].textContent,
                 name: tr.children[2].textContent,
                 lastName: tr.children[3].textContent,
                 age: tr.children[4].textContent,
-                email: tr.children[5].textContent
+                email: tr.children[5].textContent,
+                username: tr.children[1].textContent,
             };
         }
         const f = document.getElementById('form-edit');
         f.id.value        = u.id ?? '';
-        f.username.value  = u.username ?? '';
         f.name.value      = u.name ?? '';
         f.lastName.value  = u.lastName ?? '';
         f.age.value       = u.age ?? '';
         f.email.value     = u.email ?? '';
+        f.username.value  = u.username ?? '';
         f.password.value  = '';
         const set = new Set((u.roles||[]).map(r => r.roleName || r.name));
         f.querySelectorAll('input[name="roles"]').forEach(ch => ch.checked = set.has(ch.value));
@@ -213,8 +219,14 @@ function initAdminPage(){
                 body: JSON.stringify(user)
             });
             if(!r.ok){
-                const t = await r.text().catch(()=> '');
-                alert('Save error\n' + (t || ('HTTP '+r.status)));
+                let errorMsg = '';
+                try{
+                    const err = await r.json();
+                    errorMsg = err.message || JSON.stringify(err);
+                }catch{
+                    errorMsg = await r.text();
+                }
+                alert('Create error\n' + errorMsg);
                 return;
             }
             document.querySelector('#modalEdit .btn-close')?.click();
@@ -253,11 +265,11 @@ async function fillUserPage(){
             if(!r.ok) continue;
             const u = await r.json();
             document.getElementById('u-id').textContent       = u.id ?? '';
-            document.getElementById('u-username').textContent = esc(u.username ?? '');
             document.getElementById('u-name').textContent     = esc(u.name ?? '');
             document.getElementById('u-last').textContent     = esc(u.lastName ?? '');
             document.getElementById('u-age').textContent      = u.age ?? '';
             document.getElementById('u-email').textContent    = esc(u.email ?? '');
+            document.getElementById('u-username').textContent = esc(u.username ?? '');
             document.getElementById('u-roles').textContent    = rolesAsText(u);
             break;
         }catch(_){}

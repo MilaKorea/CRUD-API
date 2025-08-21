@@ -4,6 +4,7 @@ import habsida.spring.boot_security.demo.model.Role;
 import habsida.spring.boot_security.demo.model.User;
 import habsida.spring.boot_security.demo.repository.RoleRepository;
 import habsida.spring.boot_security.demo.repository.UserRepository;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +37,7 @@ public class UserServiceImpl implements UserService {
         }
 
         if (userRepo.count() == 0) {
+            //--Admin--
             User admin = new User();
             admin.setUsername("admin");
             admin.setPassword(encoder.encode("admin"));
@@ -50,6 +52,20 @@ public class UserServiceImpl implements UserService {
             admin.setRoles(roles);
 
             userRepo.save(admin);
+
+            //--User--
+            User user = new User();
+            user.setUsername("user");
+            user.setPassword(encoder.encode("user"));
+            user.setName("Default");
+            user.setLastName("User");
+            user.setEmail("user@example.com");
+            user.setAge(20);
+
+            Set<Role> userRoles = new HashSet<>();
+            userRoles.add(roleRepo.findByRoleName("ROLE_USER").orElseThrow());
+            user.setRoles(userRoles);
+            userRepo.save(user);
         }
     }
 
@@ -73,6 +89,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User create(User in) {
+        if(userRepo.findByEmail(in.getEmail()).isPresent()){
+            throw new DuplicateKeyException("Email already exists: " + in.getEmail());
+        }
+        if(userRepo.findByUsername(in.getUsername()).isPresent()){
+            throw new DuplicateKeyException("Username already exists: " + in.getUsername());
+        }
         User u = new User();
         u.setUsername(in.getUsername());
         u.setName(in.getName());
@@ -85,6 +107,7 @@ public class UserServiceImpl implements UserService {
         }
         u.setPassword(encoder.encode(in.getPassword()));
 
+
         u.setRoles(resolveRoles(in.getRoles()));
         return userRepo.save(u);
     }
@@ -92,6 +115,13 @@ public class UserServiceImpl implements UserService {
     @Override
     public User update(Long id, User in) {
         User u = userRepo.findById(id).orElseThrow();
+
+        if(in.getEmail() != null && userRepo.existsByEmailAndIdNot(in.getEmail(), id) ){
+            throw new DuplicateKeyException("Email already exists: " + in.getEmail());
+        }
+        if(in.getUsername() != null && userRepo.existsByUsernameAndIdNot(in.getUsername(), id) ){
+            throw new DuplicateKeyException("Username already exists: " + in.getUsername());
+        }
 
         u.setUsername(in.getUsername());
         u.setName(in.getName());

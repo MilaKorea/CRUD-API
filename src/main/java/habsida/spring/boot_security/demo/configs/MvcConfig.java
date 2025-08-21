@@ -13,7 +13,7 @@ public class MvcConfig implements WebMvcConfigurer {
         registry.addViewController("/").setViewName("login");
         registry.addViewController("/login").setViewName("login");
 
-        registry.addViewController("/admin/rest").setViewName("admin_rest");
+       registry.addViewController("/admin/rest").setViewName("admin_rest");
 
         registry.addViewController("/user").setViewName("info");
     }
